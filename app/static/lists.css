@@ -1,0 +1,273 @@
+/* =====================================================================
+   Pages de listes (Alertes / Péremption / Commandes)
+   Styles communs. Le layout (sidebar, topbar, panneaux) provient de
+   dashboard.css — même thème sombre, mêmes couleurs.
+   ===================================================================== */
+
+/* ---------- Barre d'outils : recherche + tri / filtres ---------- */
+.list-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+/* Champ de recherche */
+.search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1 1 320px;
+    max-width: 460px;
+    background: var(--input-bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 13px;
+    padding: 0 12px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.search-box:hover { border-color: rgba(76, 141, 255, 0.4); }
+
+.search-box:focus-within {
+    border-color: var(--blue);
+    background: var(--input-bg-focus);
+    box-shadow: var(--input-ring);
+}
+
+.search-box i {
+    color: var(--text-3);
+    font-size: 0.9rem;
+}
+
+.search-box input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-size: 0.88rem;
+    padding: 11px 10px;
+}
+
+.search-box input::placeholder {
+    color: var(--text-3);
+}
+
+.search-clear {
+    color: var(--text-3);
+    cursor: pointer;
+    font-size: 0.9rem;
+    display: none;
+    transition: color 0.2s ease;
+}
+
+.search-clear:hover { color: var(--text); }
+.search-box.has-text .search-clear { display: inline-flex; }
+
+/* Sélecteur de tri */
+.sort-select {
+    appearance: none;
+    background: var(--input-bg) url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath fill='%236b7690' d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E") no-repeat right 12px center;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    color: var(--text-2);
+    font-size: 0.84rem;
+    font-weight: 600;
+    padding: 10px 34px 10px 14px;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sort-select:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: var(--input-ring);
+}
+
+.sort-select:hover { border-color: var(--border-strong); }
+
+/* Puce de filtre par statut */
+.filter-chips {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 5px;
+    background: var(--surface-strong);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.filter-chip {
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.filter-chip:hover {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.filter-chip.active {
+    background: var(--blue);
+    color: #fff;
+}
+
+/* ---------- Tableau ---------- */
+.list-panel {
+    padding-bottom: 14px;
+}
+
+.list-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+}
+
+.list-table th {
+    text-align: left;
+    padding: 12px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-3);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+.list-table td {
+    padding: 13px 12px;
+    color: var(--text-2);
+    border-bottom: 1px solid var(--border-soft);
+    vertical-align: middle;
+}
+
+.list-table tbody tr {
+    transition: background 0.2s ease;
+}
+
+.list-table tbody tr:hover {
+    background: var(--surface-strong);
+}
+
+.list-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.list-table .cell-strong {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.list-table .cell-num {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    color: var(--text);
+}
+
+/* ---------- Pastilles ---------- */
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.pill-danger  { background: rgba(255, 84, 112, 0.18); color: #ff8ea0; }
+.pill-warning { background: rgba(255, 171, 61, 0.18);  color: #ffc87a; }
+.pill-success { background: rgba(47, 208, 139, 0.18);  color: #5fe6ac; }
+.pill-blue    { background: rgba(76, 141, 255, 0.16);  color: #8ab6ff; }
+
+/* ---------- Pagination ---------- */
+.pagination-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 14px 16px 4px;
+}
+
+.pagination-nav.single {
+    justify-content: flex-end;
+}
+
+.pagination-info {
+    color: var(--text-3);
+    font-size: 0.8rem;
+}
+
+.pagination-buttons {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.page-current {
+    color: var(--text-2);
+    font-size: 0.8rem;
+    font-weight: 600;
+    min-width: 58px;
+    text-align: center;
+}
+
+.page-btn {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface-strong);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--text-2);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.page-btn:hover:not(:disabled) {
+    color: var(--text);
+    border-color: var(--border-strong);
+    background: var(--surface-soft);
+}
+
+.page-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+/* ---------- État vide ---------- */
+.list-empty {
+    text-align: center;
+    color: var(--text-3);
+    padding: 42px 12px !important;
+}
+
+.list-empty i {
+    font-size: 1.6rem;
+    display: block;
+    margin-bottom: 10px;
+    opacity: 0.6;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 767px) {
+    .search-box { flex-basis: 100%; max-width: none; }
+    .sort-select { width: 100%; }
+    .filter-chips { width: 100%; justify-content: flex-start; }
+}

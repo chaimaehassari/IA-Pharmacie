@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark light">
+
+    <title>Produits à surveiller — Assistant IA Pharmacie</title>
+
+    <!-- Police moderne -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 + Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- Layout et thème identiques au reste de l'application -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}?v=3">
+
+    <!-- Drawer Profil (panneau latéral droit) -->
+
+    <!-- Styles spécifiques à la page Produits à surveiller -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='stock_risk.css') }}?v=2">
+
+    <!-- Gestion centralisée des thèmes (sombre / clair) -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}">
+
+    <!-- Theme Manager (chargé dans le <head> : restauration sans flash) -->
+    <script src="{{ url_for('static', filename='theme.js') }}?v=3"></script>
+</head>
+
+<body>
+
+    <!-- Overlay mobile (ferme la sidebar) -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <!-- ================================================================
+         Layout global : Sidebar fixe + zone principale
+         ================================================================ -->
+    <div class="app">
+
+        <!-- ============================ SIDEBAR ============================ -->
+        <aside class="sidebar" id="sidebar">
+
+            <!-- Logo -->
+            <div class="sidebar-brand">
+                <div class="brand-logo">
+                    <i class="bi bi-capsule-pill"></i>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-name">IA Pharmacie</span>
+                    <span class="brand-sub">Gestion &amp; Prévisions</span>
+                </div>
+            </div>
+
+            <!-- Menu de navigation -->
+            <nav class="sidebar-nav">
+                <div class="nav-section-label">Menu principal</div>
+
+                <a href="/" class="nav-link">
+                    <i class="bi bi-grid-1x2-fill"></i><span>Tableau de bord</span>
+                </a>
+
+                <a href="/chatbot" class="nav-link">
+                    <i class="bi bi-robot"></i><span>Assistant IA</span>
+                </a>
+
+                <a href="/analytics" class="nav-link">
+                    <i class="bi bi-bar-chart-line"></i><span>Statistiques</span>
+                </a>
+
+                <a href="/predictions" class="nav-link active">
+                    <i class="bi bi-graph-up-arrow"></i><span>Prévisions</span>
+                </a>
+
+                <a href="/history" class="nav-link">
+                    <i class="bi bi-clock-history"></i><span>Historique</span>
+                </a>
+            </nav>
+
+            <!-- Pied : profil + déconnexion -->
+            <div class="sidebar-footer">
+                <div class="user-card">
+                    <div class="avatar gradient-primary">{{ user.nom[:1] | upper }}</div>
+                    <div class="user-info">
+                        <strong>{{ user.nom }}</strong>
+                        <span>{{ user.email }}</span>
+                    </div>
+                    <button class="logout-btn" id="logout-btn" title="Déconnexion">
+                        <i class="bi bi-box-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- ============================ ZONE PRINCIPALE ============================ -->
+        <div class="main">
+
+            <!-- ============================ TOPBAR ============================ -->
+            <header class="topbar">
+
+                <!-- Logo (mobile uniquement) + bouton menu -->
+                <button class="menu-toggle" id="menu-toggle" aria-label="Menu">
+                    <i class="bi" aria-hidden="true"></i>
+                </button>
+
+                <div class="topbar-logo mobile-only">
+                    <i class="bi bi-capsule-pill"></i>
+                </div>
+
+                <!-- Barre de recherche -->
+                <div class="search-wrap">
+                    <i class="bi bi-search"></i>
+                    <input type="text" id="topbar-search" placeholder="Rechercher un produit, une vente..." aria-label="Recherche">
+                    <kbd>Ctrl K</kbd>
+                </div>
+
+                <!-- Actions droite -->
+                <div class="topbar-right">
+
+                    <!-- Date actuelle -->
+                    <span class="date-chip" id="date-chip">
+                        <i class="bi bi-calendar3"></i>
+                        <span id="current-date">—</span>
+                    </span>
+
+                    <!-- Notifications -->
+                    <div class="dropdown">
+                        <button class="icon-btn" data-bs-toggle="dropdown" aria-expanded="false" title="Notifications">
+                            <i class="bi bi-bell"></i>
+                            <span class="badge-dot" id="notif-badge" style="display: none">0</span>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end notif-menu">
+                            <div class="notif-head">
+                                <strong>Notifications</strong>
+                                <a href="#" class="link-btn" id="notif-mark-read">Tout marquer lu</a>
+                            </div>
+                            <div id="notif-list">
+                                <div class="notif-empty">Chargement...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </header>
+
+            <!-- ============================ CONTENU ============================ -->
+            <main class="content">
+
+                <!-- Fil d'Ariane -->
+                <nav class="breadcrumb-nav" aria-label="Fil d'Ariane">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="/">Accueil</a></li>
+                        <li class="breadcrumb-item"><a href="/">Tableau de bord</a></li>
+                        <li class="breadcrumb-item"><a href="/predictions">Prévisions</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Produits à surveiller</li>
+                    </ol>
+                </nav>
+
+                <!-- En-tête de page : retour + titre + semaine courante (dynamique) -->
+                <div class="page-heading">
+                    <div class="page-heading-left">
+                        <a href="/predictions" class="back-link">
+                            <i class="bi bi-arrow-left"></i> Retour aux prévisions
+                        </a>
+                        <h1><i class="bi bi-box-seam heading-icon"></i>Produits à surveiller</h1>
+                        <p class="page-subtitle">Produits présentant un risque de rupture dans les 30 prochains jours.</p>
+                    </div>
+                    <div class="week-chip" id="week-chip">
+                        <i class="bi bi-calendar-week"></i>
+                        <span id="week-chip-text">…</span>
+                    </div>
+                </div>
+
+                <!-- ===== Contenu piloté par stock_risk.js (API /api/predictions/overview) ===== -->
+
+                <!-- État : chargement -->
+                <div class="panel predictions-state" id="state-loading">
+                    <div class="predictions-spinner"></div>
+                    <p>Chargement des produits à surveiller...</p>
+                </div>
+
+                <!-- État : erreur -->
+                <div class="panel predictions-state" id="state-error" hidden>
+                    <i class="bi bi-exclamation-triangle state-icon"></i>
+                    <p id="error-message">Impossible de charger les produits à surveiller actuellement.</p>
+                    <button class="retry-btn" id="retry-btn">Réessayer</button>
+                </div>
+
+                <!-- État : aucun résultat -->
+                <div class="panel predictions-state" id="state-empty" hidden>
+                    <i class="bi bi-check-circle state-icon"></i>
+                    <p>Aucun produit ne présente actuellement de risque de rupture.</p>
+                </div>
+
+                <!-- Contenu : 3 horizons de rupture (générés dynamiquement) -->
+                <div id="stock-risk-content" hidden>
+
+                    <!-- Légende des niveaux de risque -->
+                    <div class="risk-legend">
+                        <span><i class="bi bi-circle-fill risk-dot dot-critique"></i> Critique</span>
+                        <span><i class="bi bi-circle-fill risk-dot dot-eleve"></i> Élevé</span>
+                        <span><i class="bi bi-circle-fill risk-dot dot-surveiller"></i> À surveiller</span>
+                        <span><i class="bi bi-circle-fill risk-dot dot-normal"></i> Normal</span>
+                    </div>
+
+                    <!-- Section : Cette semaine (0 à 7 jours) -->
+                    <section class="sr-section">
+                        <div class="sr-head">
+                            <div class="sr-title">
+                                <i class="bi bi-circle-fill sr-dot dot-critique"></i>
+                                <div>
+                                    <h2>Cette semaine</h2>
+                                    <p>Rupture possible dans les 7 prochains jours</p>
+                                </div>
+                            </div>
+                            <span class="sr-range">0 à 7 jours</span>
+                            <span class="sr-count" id="count-semaine">0</span>
+                        </div>
+                        <div class="sr-grid" id="grid-semaine">
+                            <!-- Cartes créées dynamiquement -->
+                        </div>
+                    </section>
+
+                    <!-- Section : Dans les 15 jours (8 à 15 jours) -->
+                    <section class="sr-section">
+                        <div class="sr-head">
+                            <div class="sr-title">
+                                <i class="bi bi-circle-fill sr-dot dot-eleve"></i>
+                                <div>
+                                    <h2>Dans les 15 jours</h2>
+                                    <p>Rupture possible entre 8 et 15 jours</p>
+                                </div>
+                            </div>
+                            <span class="sr-range">8 à 15 jours</span>
+                            <span class="sr-count" id="count-quinze">0</span>
+                        </div>
+                        <div class="sr-grid" id="grid-quinze">
+                            <!-- Cartes créées dynamiquement -->
+                        </div>
+                    </section>
+
+                    <!-- Section : Dans les 30 jours (16 à 30 jours) -->
+                    <section class="sr-section">
+                        <div class="sr-head">
+                            <div class="sr-title">
+                                <i class="bi bi-circle-fill sr-dot dot-surveiller"></i>
+                                <div>
+                                    <h2>Dans les 30 jours</h2>
+                                    <p>Rupture possible entre 16 et 30 jours</p>
+                                </div>
+                            </div>
+                            <span class="sr-range">16 à 30 jours</span>
+                            <span class="sr-count" id="count-trente">0</span>
+                        </div>
+                        <div class="sr-grid" id="grid-trente">
+                            <!-- Cartes créées dynamiquement -->
+                        </div>
+                    </section>
+
+                </div>
+
+            </main>
+
+        </div>
+
+    </div>
+
+    <!-- Bootstrap Bundle -->
+    <!-- ================================================================
+         Popup Profil : fenêtre modale centrée (profil + mot de passe)
+         ================================================================ -->
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- JavaScript Produits à surveiller -->
+    <script src="{{ url_for('static', filename='stock_risk.js') }}?v=2"></script>
+    <script src="{{ url_for('static', filename='notifications.js') }}"></script>
+
+</body>
+
+</html>

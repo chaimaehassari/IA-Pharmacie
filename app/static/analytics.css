@@ -1,0 +1,213 @@
+/* =====================================================================
+   Analytics — Assistant IA Pharmacie
+   Styles spécifiques à la page Analytics.
+   Le layout (sidebar, topbar, panneaux) provient de dashboard.css.
+   ===================================================================== */
+
+/* ---------- En-tête de page ---------- */
+.page-heading {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 26px;
+    flex-wrap: wrap;
+}
+
+.page-heading h1 {
+    font-size: 1.55rem;
+    font-weight: 800;
+    margin: 0 0 6px;
+    letter-spacing: -0.4px;
+}
+
+.page-heading p {
+    color: var(--text-2);
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+/* ---------- Barre de filtres de période ---------- */
+.filter-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.period-filters {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 6px;
+    background: var(--surface-strong);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    width: fit-content;
+    max-width: 100%;
+}
+
+.period-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 8px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.period-btn:hover {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.period-btn.active {
+    background: var(--blue);
+    color: #fff;
+}
+
+/* ---------- Cartes de comparaison ---------- */
+.kpi-line {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.prev-hint {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--text-3);
+    margin-top: 2px;
+}
+
+/* Badges de variation */
+.delta {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    white-space: nowrap;
+}
+
+.delta-up   { background: rgba(47, 208, 139, 0.16); color: #5fe6ac; }
+.delta-down { background: rgba(255, 84, 112, 0.16); color: #ff8ea0; }
+.delta-flat { background: rgba(167, 177, 199, 0.14); color: var(--text-2); }
+
+/* ---------- Onglets de regroupement (graphique ventes) ---------- */
+.group-tabs {
+    display: inline-flex;
+    gap: 3px;
+    background: var(--surface-strong);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+}
+
+.group-tab {
+    border: none;
+    background: transparent;
+    color: var(--text-3);
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.group-tab:hover { color: var(--text); }
+
+.group-tab.active {
+    background: var(--blue);
+    color: #fff;
+}
+
+/* ---------- Rendu des tableaux ---------- */
+.analytics-tables {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 22px;
+}
+
+.analytics-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+}
+
+.analytics-table th {
+    text-align: left;
+    padding: 10px 12px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-3);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+.analytics-table td {
+    padding: 12px;
+    color: var(--text-2);
+    border-bottom: 1px solid var(--border-soft);
+}
+
+.analytics-table tbody tr {
+    transition: background 0.2s ease;
+}
+
+.analytics-table tbody tr:hover {
+    background: var(--surface-strong);
+}
+
+.analytics-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.analytics-table .cell-strong {
+    color: var(--text);
+    font-weight: 600;
+}
+
+/* Pastille de gravité dans les tableaux */
+.pill {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.pill-danger  { background: rgba(255, 84, 112, 0.18); color: #ff8ea0; }
+.pill-warning { background: rgba(255, 171, 61, 0.18);  color: #ffc87a; }
+.pill-success { background: rgba(47, 208, 139, 0.18);  color: #5fe6ac; }
+
+/* ---------- Icône pastel supplémentaire (fournisseurs) ---------- */
+.tint-wheat { background: rgba(255, 190, 84, 0.16); color: #ffbe54; }
+
+/* ---------- Empty state small (ligne vide dans un tableau) ---------- */
+.table-empty {
+    text-align: center !important;
+    color: var(--text-3);
+    padding: 26px 12px !important;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+    .analytics-tables { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 767px) {
+    .page-heading h1 { font-size: 1.3rem; }
+    .period-btn { padding: 7px 12px; font-size: 0.78rem; }
+}

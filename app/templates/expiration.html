@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark light">
+
+    <title>Péremption — Assistant IA Pharmacie</title>
+
+    <!-- Police moderne -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 + Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- Layout et thème identiques au Dashboard -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}?v=3">
+
+    <!-- Drawer Profil (panneau latéral droit) -->
+
+    <!-- Styles des pages de listes -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='lists.css') }}">
+
+    <!-- Gestion centralisée des thèmes (sombre / clair) -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}">
+
+    <!-- Theme Manager (chargé dans le <head> : restauration sans flash) -->
+    <script src="{{ url_for('static', filename='theme.js') }}?v=3"></script>
+</head>
+
+<body>
+
+    <!-- Overlay mobile (ferme la sidebar) -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <!-- ================================================================
+         Layout global : Sidebar fixe + zone principale
+         ================================================================ -->
+    <div class="app">
+
+        <!-- ============================ SIDEBAR ============================ -->
+        <aside class="sidebar" id="sidebar">
+
+            <!-- Logo -->
+            <div class="sidebar-brand">
+                <div class="brand-logo">
+                    <i class="bi bi-capsule-pill"></i>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-name">IA Pharmacie</span>
+                    <span class="brand-sub">Gestion &amp; Prévisions</span>
+                </div>
+            </div>
+
+            <!-- Menu de navigation -->
+            <nav class="sidebar-nav">
+                <div class="nav-section-label">Menu principal</div>
+
+                <a href="/" class="nav-link active">
+                    <i class="bi bi-grid-1x2-fill"></i><span>Tableau de bord</span>
+                </a>
+
+                <a href="/chatbot" class="nav-link">
+                    <i class="bi bi-robot"></i><span>Assistant IA</span>
+                </a>
+
+                <a href="/analytics" class="nav-link">
+                    <i class="bi bi-bar-chart-line"></i><span>Statistiques</span>
+                </a>
+
+                <a href="/predictions" class="nav-link">
+                    <i class="bi bi-graph-up-arrow"></i><span>Prévisions</span>
+                </a>
+
+                <a href="/history" class="nav-link">
+                    <i class="bi bi-clock-history"></i><span>Historique</span>
+                </a>
+            </nav>
+
+            <!-- Pied : profil + déconnexion -->
+            <div class="sidebar-footer">
+                <div class="user-card">
+                    <div class="avatar gradient-primary">{{ user.nom[:1] | upper }}</div>
+                    <div class="user-info">
+                        <strong>{{ user.nom }}</strong>
+                        <span>{{ user.email }}</span>
+                    </div>
+                    <button class="logout-btn" id="logout-btn" title="Déconnexion">
+                        <i class="bi bi-box-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- ============================ ZONE PRINCIPALE ============================ -->
+        <div class="main">
+
+            <!-- ============================ TOPBAR ============================ -->
+            <header class="topbar">
+
+                <!-- Logo (mobile uniquement) + bouton menu -->
+                <button class="menu-toggle" id="menu-toggle" aria-label="Menu">
+                    <i class="bi" aria-hidden="true"></i>
+                </button>
+
+                <div class="topbar-logo mobile-only">
+                    <i class="bi bi-capsule-pill"></i>
+                </div>
+
+                <!-- Barre de recherche -->
+                <div class="search-wrap">
+                    <i class="bi bi-search"></i>
+                    <input type="text" id="topbar-search" placeholder="Rechercher un produit, une vente..." aria-label="Recherche">
+                    <kbd>Ctrl K</kbd>
+                </div>
+
+                <!-- Actions droite -->
+                <div class="topbar-right">
+
+                    <!-- Date actuelle -->
+                    <span class="date-chip" id="date-chip">
+                        <i class="bi bi-calendar3"></i>
+                        <span id="current-date">—</span>
+                    </span>
+
+                    <!-- Notifications -->
+                    <div class="dropdown">
+                        <button class="icon-btn" data-bs-toggle="dropdown" aria-expanded="false" title="Notifications">
+                            <i class="bi bi-bell"></i>
+                            <span class="badge-dot" id="notif-badge" style="display: none">0</span>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end notif-menu">
+                            <div class="notif-head">
+                                <strong>Notifications</strong>
+                                <a href="#" class="link-btn" id="notif-mark-read">Tout marquer lu</a>
+                            </div>
+                            <div id="notif-list">
+                                <div class="notif-empty">Chargement...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </header>
+
+            <!-- ============================ CONTENU ============================ -->
+            <main class="content">
+
+                <!-- Fil d'Ariane -->
+                <nav class="breadcrumb-nav" aria-label="Fil d'Ariane">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="/">Accueil</a></li>
+                        <li class="breadcrumb-item"><a href="/">Tableau de bord</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Péremption</li>
+                    </ol>
+                </nav>
+
+                <!-- En-tête de page -->
+                <div class="page-heading">
+                    <h1>Produits proches de péremption</h1>
+                    <p>Produits expirant dans les 90 prochains jours.</p>
+                </div>
+
+                <!-- Barre d'outils : recherche + tri -->
+                <div class="list-toolbar">
+
+                    <div class="search-box">
+                        <i class="bi bi-search"></i>
+                        <input type="text" id="table-search" placeholder="Rechercher un produit, une catégorie..." aria-label="Rechercher">
+                        <span class="search-clear" id="search-clear" title="Effacer"><i class="bi bi-x-circle"></i></span>
+                    </div>
+
+                    <select id="sort-select" class="sort-select" aria-label="Trier par">
+                        <option value="date">Tri : Péremption la plus proche</option>
+                        <option value="nom">Tri : Nom</option>
+                        <option value="jours">Tri : Jours restants</option>
+                    </select>
+
+                </div>
+
+                <!-- Tableau des péremptions -->
+                <div class="panel list-panel">
+                    <div class="table-responsive">
+                        <table class="list-table">
+                            <thead>
+                                <tr>
+                                    <th>Produit</th>
+                                    <th>Catégorie</th>
+                                    <th>Date de péremption</th>
+                                    <th>Jours restants</th>
+                                </tr>
+                            </thead>
+                            <tbody id="expiring-body">
+                                <!-- Rempli dynamiquement par expiration.js -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="pagination-nav single">
+                        <span class="pagination-info" id="count-info">—</span>
+                    </div>
+                </div>
+
+            </main>
+
+        </div>
+
+    </div>
+
+    <!-- Toast (retours d'action) -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="action-toast" class="toast" role="alert" aria-live="polite">
+            <div class="toast-body d-flex align-items-center gap-2">
+                <i class="bi bi-info-circle"></i>
+                <span id="toast-message">Action effectuée.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap Bundle -->
+    <!-- ================================================================
+         Popup Profil : fenêtre modale centrée (profil + mot de passe)
+         ================================================================ -->
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- JavaScript Péremption -->
+    <script src="{{ url_for('static', filename='expiration.js') }}"></script>
+    <script src="{{ url_for('static', filename='notifications.js') }}"></script>
+
+</body>
+
+</html>

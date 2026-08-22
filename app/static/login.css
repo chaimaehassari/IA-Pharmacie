@@ -1,0 +1,494 @@
+/* =====================================================================
+   Page de connexion — IA Assistant Pharmacie
+   Design premium : glassmorphism sombre, animations
+   fluides, entièrement responsive, cohérent avec dashboard.css/theme.css
+   (toutes les variables de couleur viennent de la palette de l'app).
+   ===================================================================== */
+
+/* ---------- Base ---------- */
+
+.login-body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 40px 20px;
+    overflow-x: hidden;
+    background: var(--bg);
+    font-family: var(--font);
+    color: var(--text);
+    position: relative;
+}
+
+/* =====================================================================
+   1. ARRIÈRE-PLAN
+   ===================================================================== */
+
+/* Grille fine (ambiance "data / IA") */
+.bg-grid {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 90% 70% at 50% 42%, #000 30%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 42%, #000 30%, transparent 75%);
+}
+
+/* =====================================================================
+   2. CARTE (GLASSMORPHISM)
+   ===================================================================== */
+
+.login-shell {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    width: 100%;
+    max-width: 460px;
+}
+
+.login-card {
+    width: 100%;
+    padding: 34px 32px 26px;
+    border-radius: 20px;
+    border: 1px solid var(--border-strong);
+    background: linear-gradient(165deg,
+        rgba(255, 255, 255, 0.075) 0%,
+        rgba(255, 255, 255, 0.028) 55%,
+        rgba(255, 255, 255, 0.015) 100%);
+    backdrop-filter: blur(22px) saturate(140%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    box-shadow:
+        0 40px 90px rgba(3, 6, 14, 0.6),
+        inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    text-align: center;
+    animation: card-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes card-in {
+    from { opacity: 0; transform: translateY(26px) scale(0.985); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ---------- Logo ---------- */
+
+.login-logo {
+    position: relative;
+    display: inline-flex;
+    margin-bottom: 16px;
+}
+
+.login-logo-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 18px;
+    display: grid;
+    place-items: center;
+    font-size: 1.7rem;
+    color: #fff;
+    background: var(--grad-primary);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    animation: logo-pop 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both;
+    position: relative;
+    z-index: 1;
+}
+
+@keyframes logo-pop {
+    from { opacity: 0; transform: scale(0.6) rotate(-8deg); }
+    to   { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+/* ---------- Marque ---------- */
+
+.login-brand {
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 0 0 6px;
+    background: linear-gradient(120deg, #fff 20%, rgba(140, 180, 255, 0.95) 55%, var(--blue) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: fade-up 0.7s ease 0.25s both;
+}
+
+.login-tagline {
+    font-size: 0.84rem;
+    line-height: 1.55;
+    color: var(--text-3);
+    margin: 0 auto 22px;
+    max-width: 300px;
+    animation: fade-up 0.7s ease 0.32s both;
+}
+
+@keyframes fade-up {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* =====================================================================
+   3. FORMULAIRE
+   ===================================================================== */
+
+.login-form {
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* Champs */
+
+.field-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 7px;
+}
+
+.field-label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text-2);
+    margin-bottom: 7px;
+    transition: color 0.2s ease;
+}
+
+.field-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.field-icon {
+    position: absolute;
+    left: 13px;
+    font-size: 0.95rem;
+    color: var(--text-3);
+    pointer-events: none;
+    transition: color 0.25s ease, transform 0.25s ease;
+    z-index: 1;
+}
+
+.field-input {
+    width: 100%;
+    padding: 12px 42px 12px 40px;
+    border-radius: 13px;
+    border: 1px solid var(--border-strong);
+    background: rgba(255, 255, 255, 0.045);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.field-input::placeholder {
+    color: var(--text-3);
+    opacity: 0.75;
+}
+
+.field-input:hover {
+    border-color: rgba(76, 141, 255, 0.4);
+}
+
+.field-input:focus {
+    border-color: var(--blue);
+    background: rgba(76, 141, 255, 0.06);
+    box-shadow: 0 0 0 4px rgba(76, 141, 255, 0.16);
+}
+
+.field-input:focus ~ .field-icon,
+.field-group.filled .field-icon {
+    color: var(--blue);
+    transform: translateY(-1px);
+}
+
+.field-group.filled .field-icon { color: var(--green); }
+.field-group.filled .field-input { border-color: rgba(47, 208, 139, 0.4); }
+
+/* Oeil (mot de passe) */
+
+.field-eye {
+    position: absolute;
+    right: 6px;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-3);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: color 0.2s ease, background 0.2s ease;
+}
+
+.field-eye:hover { color: var(--text); background: rgba(255, 255, 255, 0.06); }
+
+/* Message d'erreur (sous le mot de passe) : compact, animé, aucun espace
+   réservé quand il est absent (display:none via l'attribut hidden). */
+.login-error {
+    display: none;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1.35;
+    color: #ff9aa8;
+    background: rgba(255, 84, 112, 0.10);
+    border: 1px solid rgba(255, 84, 112, 0.26);
+}
+
+.login-error[hidden] { display: none !important; }
+
+.login-error.show {
+    display: flex;
+    animation: error-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.login-error.hiding {
+    display: flex;
+    animation: error-out 0.28s ease both;
+}
+
+.login-error-icon { font-size: 0.85rem; color: #ff5470; flex-shrink: 0; }
+
+@keyframes error-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes error-out {
+    from { opacity: 1; transform: translateY(0); }
+    to   { opacity: 0; transform: translateY(-4px); }
+}
+
+/* Champ mot de passe surligné en douceur pendant l'erreur */
+.field-group.has-error .field-input {
+    border-color: rgba(255, 84, 112, 0.55);
+    background: rgba(255, 84, 112, 0.04);
+}
+
+.field-group.has-error .field-input:focus {
+    border-color: var(--red);
+    box-shadow: 0 0 0 4px rgba(255, 84, 112, 0.14);
+}
+
+/* Bouton principal */
+
+.login-submit {
+    position: relative;
+    width: 100%;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 13px;
+    background: var(--grad-primary);
+    color: #fff;
+    font-family: var(--font);
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    overflow: hidden;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, filter 0.25s ease;
+    animation: fade-up 0.7s ease 0.45s both;
+}
+
+.login-submit:hover {
+    filter: brightness(1.08);
+    transform: translateY(-2px);
+}
+
+.login-submit:active {
+    transform: translateY(0) scale(0.985);
+}
+
+.login-submit:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(76, 141, 255, 0.35);
+}
+
+.submit-label { position: relative; z-index: 1; }
+.submit-arrow { position: relative; z-index: 1; font-size: 1.05rem; transition: transform 0.25s ease; }
+.login-submit:hover .submit-arrow { transform: translateX(4px); }
+
+/* État chargement */
+.login-submit.loading { pointer-events: none; filter: saturate(0.85); }
+.login-submit.loading .submit-label { opacity: 0; }
+.login-submit.loading .submit-arrow { opacity: 0; }
+
+.submit-spinner {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    opacity: 0;
+    animation: spin 0.7s linear infinite;
+}
+
+.login-submit.loading .submit-spinner { opacity: 1; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Note de sécurité */
+
+.login-security {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 0.72rem;
+    color: var(--text-3);
+    margin: 0;
+    animation: fade-up 0.7s ease 0.55s both;
+}
+
+.login-security i { color: var(--green); }
+
+/* Identifiants de démonstration */
+
+.demo-credentials {
+    margin-top: 2px;
+    padding: 11px 14px;
+    border-radius: 11px;
+    border: 1px dashed var(--border-strong);
+    background: rgba(76, 141, 255, 0.05);
+    text-align: center;
+    animation: fade-up 0.7s ease 0.62s both;
+}
+
+.demo-credentials-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text-2);
+    margin-bottom: 8px;
+}
+
+.demo-credentials-title i { color: var(--orange); }
+
+.demo-credentials-code {
+    font-family: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 0.76rem;
+    color: var(--blue);
+    background: transparent;
+}
+
+/* ---------- Pied de page ---------- */
+
+.login-footer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.74rem;
+    color: var(--text-3);
+    opacity: 0.85;
+    animation: fade-up 0.7s ease 0.7s both;
+}
+
+.login-footer-sep { opacity: 0.5; }
+
+/* =====================================================================
+   4. ANIMATION D'ERREUR (secousse)
+   ===================================================================== */
+
+.login-card.shake { animation: shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+
+@keyframes shake {
+    10%, 90%      { transform: translateX(-2px); }
+    20%, 80%      { transform: translateX(4px); }
+    30%, 50%, 70% { transform: translateX(-7px); }
+    40%, 60%      { transform: translateX(7px); }
+}
+
+/* =====================================================================
+   5. MODE CLAIR (cohérent avec le reste de l'app)
+   ===================================================================== */
+
+html[data-theme="light"] .login-card {
+    background: linear-gradient(165deg,
+        rgba(255, 255, 255, 0.92) 0%,
+        rgba(255, 255, 255, 0.72) 55%,
+        rgba(255, 255, 255, 0.6) 100%);
+    box-shadow:
+        0 40px 90px rgba(30, 45, 85, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+html[data-theme="light"] .login-brand {
+    background: linear-gradient(120deg, #1a2440 20%, #3b67c7 55%, #4c8dff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+html[data-theme="light"] .field-input {
+    background: rgba(24, 34, 54, 0.05);
+}
+
+html[data-theme="light"] .field-input:focus {
+    background: rgba(76, 141, 255, 0.08);
+}
+
+html[data-theme="light"] .field-eye:hover { background: rgba(24, 34, 54, 0.07); }
+
+html[data-theme="light"] .login-error {
+    color: #d94a63;
+    background: rgba(224, 66, 94, 0.07);
+    border-color: rgba(224, 66, 94, 0.25);
+}
+
+html[data-theme="light"] .login-error-icon { color: #d94a63; }
+
+html[data-theme="light"] .demo-credentials {
+    background: rgba(76, 141, 255, 0.07);
+}
+
+html[data-theme="light"] .bg-grid {
+    background-image:
+        linear-gradient(rgba(24, 34, 54, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(24, 34, 54, 0.05) 1px, transparent 1px);
+}
+
+/* =====================================================================
+   6. RESPONSIVE
+   ===================================================================== */
+
+@media (max-width: 520px) {
+    .login-body { padding: 24px 14px; }
+    .login-card { padding: 30px 20px 24px; border-radius: 18px; }
+    .login-logo-icon { width: 54px; height: 54px; font-size: 1.55rem; }
+    .login-brand { font-size: 1.25rem; }
+    .login-tagline { font-size: 0.8rem; margin-bottom: 20px; }
+    .field-input { padding: 11px 38px 11px 36px; font-size: 0.88rem; }
+}
+
+/* Accessibilité : mouvement réduit */
+@media (prefers-reduced-motion: reduce) {
+    .login-logo-icon, .login-brand, .login-tagline,
+    .login-submit, .login-security, .demo-credentials,
+    .login-footer, .login-card { animation: none !important; }
+}

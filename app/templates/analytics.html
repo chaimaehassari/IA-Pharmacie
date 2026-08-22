@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark light">
+
+    <title>Statistiques — Assistant IA Pharmacie</title>
+
+    <!-- Police moderne -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 + Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- Layout et thème identiques au Dashboard -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}?v=3">
+
+    <!-- Drawer Profil (panneau latéral droit) -->
+
+    <!-- Styles spécifiques Analytics -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='analytics.css') }}">
+
+    <!-- Gestion centralisée des thèmes (sombre / clair) -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}">
+
+    <!-- Theme Manager (chargé dans le <head> : restauration sans flash) -->
+    <script src="{{ url_for('static', filename='theme.js') }}?v=3"></script>
+</head>
+
+<body>
+
+    <!-- Overlay mobile (ferme la sidebar) -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <!-- ================================================================
+         Layout global : Sidebar fixe + zone principale
+         ================================================================ -->
+    <div class="app">
+
+        <!-- ============================ SIDEBAR ============================ -->
+        <aside class="sidebar" id="sidebar">
+
+            <!-- Logo -->
+            <div class="sidebar-brand">
+                <div class="brand-logo">
+                    <i class="bi bi-capsule-pill"></i>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-name">IA Pharmacie</span>
+                    <span class="brand-sub">Gestion &amp; Prévisions</span>
+                </div>
+            </div>
+
+            <!-- Menu de navigation -->
+            <nav class="sidebar-nav">
+                <div class="nav-section-label">Menu principal</div>
+
+                <a href="/" class="nav-link">
+                    <i class="bi bi-grid-1x2-fill"></i><span>Tableau de bord</span>
+                </a>
+
+                <a href="/chatbot" class="nav-link">
+                    <i class="bi bi-robot"></i><span>Assistant IA</span>
+                </a>
+
+                <a href="/analytics" class="nav-link active">
+                    <i class="bi bi-bar-chart-line"></i><span>Statistiques</span>
+                </a>
+
+                <a href="/predictions" class="nav-link">
+                    <i class="bi bi-graph-up-arrow"></i><span>Prévisions</span>
+                </a>
+
+                <a href="/history" class="nav-link">
+                    <i class="bi bi-clock-history"></i><span>Historique</span>
+                </a>
+            </nav>
+
+            <!-- Pied : profil + déconnexion -->
+            <div class="sidebar-footer">
+                <div class="user-card">
+                    <div class="avatar gradient-primary">{{ user.nom[:1] | upper }}</div>
+                    <div class="user-info">
+                        <strong>{{ user.nom }}</strong>
+                        <span>{{ user.email }}</span>
+                    </div>
+                    <button class="logout-btn" id="logout-btn" title="Déconnexion">
+                        <i class="bi bi-box-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- ============================ ZONE PRINCIPALE ============================ -->
+        <div class="main">
+
+            <!-- ============================ TOPBAR ============================ -->
+            <header class="topbar">
+
+                <!-- Logo (mobile uniquement) + bouton menu -->
+                <button class="menu-toggle" id="menu-toggle" aria-label="Menu">
+                    <i class="bi" aria-hidden="true"></i>
+                </button>
+
+                <div class="topbar-logo mobile-only">
+                    <i class="bi bi-capsule-pill"></i>
+                </div>
+
+                <!-- Barre de recherche -->
+                <div class="search-wrap">
+                    <i class="bi bi-search"></i>
+                    <input type="text" id="search-input" placeholder="Rechercher un produit, une vente..." aria-label="Recherche">
+                    <kbd>Ctrl K</kbd>
+                </div>
+
+                <!-- Actions droite -->
+                <div class="topbar-right">
+
+                    <!-- Date actuelle -->
+                    <span class="date-chip" id="date-chip">
+                        <i class="bi bi-calendar3"></i>
+                        <span id="current-date">—</span>
+                    </span>
+
+                    <!-- Notifications -->
+                    <div class="dropdown">
+                        <button class="icon-btn" data-bs-toggle="dropdown" aria-expanded="false" title="Notifications">
+                            <i class="bi bi-bell"></i>
+                            <span class="badge-dot" id="notif-badge" style="display: none">0</span>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end notif-menu">
+                            <div class="notif-head">
+                                <strong>Notifications</strong>
+                                <a href="#" class="link-btn" id="notif-mark-read">Tout marquer lu</a>
+                            </div>
+                            <div id="notif-list">
+                                <div class="notif-empty">Chargement...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </header>
+
+            <!-- ============================ CONTENU ============================ -->
+            <main class="content">
+
+                <!-- Fil d'Ariane -->
+                <nav class="breadcrumb-nav" aria-label="Fil d'Ariane">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item">Accueil</li>
+                        <li class="breadcrumb-item active" aria-current="page">Statistiques</li>
+                    </ol>
+                </nav>
+
+                <!-- En-tête de page -->
+                <div class="page-heading">
+                    <h1>Statistiques</h1>
+                    <p>Analyse des ventes, du stock et des commandes sur la période choisie.</p>
+                </div>
+
+                <!-- ===== Vente ciblée (redirection depuis une notification) ===== -->
+                <div class="sale-banner" id="sale-banner" style="display: none">
+                    <i class="bi bi-bag-check"></i>
+                    <span id="sale-banner-text"></span>
+                    <button class="sale-banner-close" id="sale-banner-close" title="Fermer">&times;</button>
+                </div>
+
+                <!-- ===== Filtres de période ===== -->
+                <div class="filter-bar mb-4">
+
+                    <div class="period-filters" role="group" aria-label="Période">
+                        <button class="period-btn" data-period="today">Aujourd'hui</button>
+                        <button class="period-btn" data-period="week">Cette semaine</button>
+                        <button class="period-btn" data-period="month">Ce mois</button>
+                        <button class="period-btn active" data-period="year">Cette année</button>
+                    </div>
+
+                </div>
+
+                <!-- ===== Comparaison de période (courante vs précédente) ===== -->
+                <div class="mini-grid mb-4">
+
+                    <div class="mini-card">
+                        <div class="mini-icon tint-blue"><i class="bi bi-receipt-cutoff"></i></div>
+                        <div>
+                            <span class="mini-label">Nb de ventes</span>
+                            <div class="kpi-line">
+                                <strong id="cmp-ventes">--</strong>
+                                <span class="delta" id="cmp-ventes-delta"></span>
+                            </div>
+                            <span class="prev-hint">par rapport à la période précédente</span>
+                        </div>
+                    </div>
+
+                    <div class="mini-card">
+                        <div class="mini-icon tint-green"><i class="bi bi-box-seam"></i></div>
+                        <div>
+                            <span class="mini-label">Quantité vendue</span>
+                            <div class="kpi-line">
+                                <strong id="cmp-quantites">--</strong>
+                                <span class="delta" id="cmp-quantites-delta"></span>
+                            </div>
+                            <span class="prev-hint">par rapport à la période précédente</span>
+                        </div>
+                    </div>
+
+                    <div class="mini-card">
+                        <div class="mini-icon tint-purple"><i class="bi bi-currency-exchange"></i></div>
+                        <div>
+                            <span class="mini-label">Chiffre d'affaires</span>
+                            <div class="kpi-line">
+                                <strong id="cmp-ca">--</strong>
+                                <span class="delta" id="cmp-ca-delta"></span>
+                            </div>
+                            <span class="prev-hint">par rapport à la période précédente</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- ===== Graphiques : évolution des ventes + répartition catégories ===== -->
+                <div class="charts-grid mb-4">
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h3>Comment évoluent les ventes ?</h3>
+                                <p id="sales-chart-subtitle">Sélectionnez une période</p>
+                            </div>
+                            <div class="group-tabs" role="group" aria-label="Regroupement">
+                                <button class="group-tab" data-group="day">Jour</button>
+                                <button class="group-tab" data-group="week">Semaine</button>
+                                <button class="group-tab active" data-group="month">Mois</button>
+                                <button class="group-tab" data-group="year">Année</button>
+                            </div>
+                        </div>
+                        <div class="chart-wrap">
+                            <canvas id="salesChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h3>Quelles catégories rapportent le plus ?</h3>
+                                <p id="category-chart-subtitle">Chiffre d'affaires sur la période</p>
+                            </div>
+                        </div>
+                        <div class="chart-wrap doughnut-wrap">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- ===== Graphiques : évolution par catégorie + comparaison par mois ===== -->
+                <div class="charts-grid mb-4">
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h3>Quelles catégories progressent le plus ?</h3>
+                                <p id="category-evolution-subtitle">Chiffre d'affaires des principales catégories</p>
+                            </div>
+                        </div>
+                        <div class="chart-wrap">
+                            <canvas id="categoryEvolutionChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h3>Les ventes augmentent-elles ou diminuent-elles ?</h3>
+                                <p id="comparison-subtitle">Comparaison avec la période précédente</p>
+                            </div>
+                        </div>
+                        <div class="chart-wrap">
+                            <canvas id="comparisonChart"></canvas>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- ===== Graphiques : produits rentables + stock ===== -->
+                <div class="charts-grid mb-4">
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h3>Quels produits rapportent le plus ?</h3>
+                                <p id="revenue-chart-subtitle">Chiffre d'affaires généré sur la période</p>
+                            </div>
+                        </div>
+                        <div class="chart-wrap">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h3>Quels produits ont le stock le plus bas ?</h3>
+                                <p>En rouge : stock sous le seuil d'alerte</p>
+                            </div>
+                        </div>
+                        <div class="chart-wrap">
+                            <canvas id="stockChart"></canvas>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- ===== Tableaux : top produits + fournisseurs ===== -->
+                <div class="analytics-tables mb-4">
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h3>Top produits les plus vendus</h3>
+                                <p>Quantité vendue sur la période</p>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="analytics-table">
+                                <thead>
+                                    <tr>
+                                        <th>Produit</th>
+                                        <th>Quantité</th>
+                                        <th>Chiffre d'affaires</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="top-table-body">
+                                    <!-- Rempli dynamiquement par analytics.js -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h3>Fournisseurs les plus sollicités</h3>
+                                <p>Commandes passées par fournisseur</p>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="analytics-table">
+                                <thead>
+                                    <tr>
+                                        <th>Fournisseur</th>
+                                        <th>Commandes</th>
+                                        <th>Quantité totale</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="suppliers-table-body">
+                                    <!-- Rempli dynamiquement par analytics.js -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- ===== Analyse des commandes ===== -->
+                <div class="analytics-tables">
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h3>Où en sont les commandes ?</h3>
+                                <p>Répartition des commandes par statut</p>
+                            </div>
+                        </div>
+                        <div class="chart-wrap doughnut-wrap">
+                            <canvas id="ordersChart"></canvas>
+                        </div>
+                    </div>
+
+                </div>
+
+            </main>
+
+        </div>
+
+    </div>
+
+    <!-- Toast (retours d'action) -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="action-toast" class="toast" role="alert" aria-live="polite">
+            <div class="toast-body d-flex align-items-center gap-2">
+                <i class="bi bi-info-circle"></i>
+                <span id="toast-message">Action effectuée.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap Bundle + Chart.js -->
+    <!-- ================================================================
+         Popup Profil : fenêtre modale centrée (profil + mot de passe)
+         ================================================================ -->
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <!-- JavaScript Analytics -->
+    <script src="{{ url_for('static', filename='analytics.js') }}"></script>
+    <script src="{{ url_for('static', filename='notifications.js') }}"></script>
+
+</body>
+
+</html>

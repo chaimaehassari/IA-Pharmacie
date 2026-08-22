@@ -1,0 +1,417 @@
+/* =====================================================================
+   Produits à surveiller — Assistant IA Pharmacie
+   Page dédiée (route /predictions/stock-risk). Le layout (sidebar,
+   topbar, panneaux, variables) provient de dashboard.css et theme.css.
+
+   Règle de couleurs : le rouge/orange/jaune/vert ne servent QU'AU
+   niveau de risque (calculé dynamiquement par stock_risk.js). Le fond,
+   les cartes et les bordures restent dans le thème sombre de
+   l'application.
+   ===================================================================== */
+
+:root {
+    --amber: #ffc93c; /* 3e horizon « dans les 30 jours » (attention) */
+}
+
+/* ---------- En-tête de page ---------- */
+.page-heading {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+}
+
+.page-heading h1 {
+    font-size: 1.55rem;
+    font-weight: 800;
+    margin: 10px 0 6px;
+    letter-spacing: -0.4px;
+}
+
+.page-subtitle {
+    color: var(--text-2);
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+/* Bouton « Retour aux prévisions » */
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--blue);
+    text-decoration: none;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border-soft);
+    background: var(--surface-strong);
+    transition: all 0.2s ease;
+    width: fit-content;
+}
+
+.back-link:hover {
+    background: var(--surface);
+    border-color: var(--blue);
+    transform: translateY(-1px);
+    color: var(--blue);
+}
+
+/* Chip « Semaine du … » (même style que la page Prédictions) */
+.week-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: var(--surface-glass);
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-card), var(--card-highlight);
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.week-chip i {
+    color: var(--blue);
+    font-size: 1rem;
+}
+
+/* ---------- États de l'interface (mêmes styles que Prédictions) ---------- */
+.predictions-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 48px 24px;
+    text-align: center;
+    color: var(--text-2);
+    font-size: 0.95rem;
+}
+
+.predictions-state[hidden] {
+    display: none;
+}
+
+.predictions-spinner {
+    width: 34px;
+    height: 34px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent, #4c8dff);
+    border-radius: 50%;
+    animation: predictions-spin 0.8s linear infinite;
+}
+
+@keyframes predictions-spin {
+    to { transform: rotate(360deg); }
+}
+
+.state-icon {
+    font-size: 1.6rem;
+    color: var(--text-3);
+}
+
+.retry-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-strong);
+    color: var(--text);
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 8px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.retry-btn:hover {
+    background: var(--surface);
+    transform: translateY(-1px);
+}
+
+/* ---------- Légende des niveaux de risque ---------- */
+.risk-legend {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    padding: 12px 16px;
+    margin-bottom: 22px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-glass);
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    border: 1px solid var(--border-soft);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-2);
+}
+
+.risk-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.risk-dot {
+    font-size: 0.6rem;
+}
+
+.dot-critique { color: var(--red); }
+.dot-eleve { color: var(--orange); }
+.dot-surveiller { color: var(--amber, #ffc93c); }
+.dot-normal { color: var(--green); }
+
+/* ---------- Sections d'horizon ---------- */
+.sr-section {
+    margin-bottom: 26px;
+}
+
+.sr-section:last-child {
+    margin-bottom: 0;
+}
+
+.sr-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.sr-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.sr-dot {
+    font-size: 0.95rem;
+    line-height: 1;
+}
+
+.sr-title h2 {
+    font-size: 1.02rem;
+    font-weight: 800;
+    margin: 0 0 2px;
+    letter-spacing: -0.2px;
+    color: var(--text);
+}
+
+.sr-title p {
+    margin: 0;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--text-3);
+}
+
+.sr-range {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-3);
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--surface-strong);
+    border: 1px solid var(--border-soft);
+    white-space: nowrap;
+    margin-left: auto;
+}
+
+.sr-count {
+    min-width: 28px;
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--text);
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--surface-strong);
+    border: 1px solid var(--border-soft);
+}
+
+/* ---------- Grille de cartes ---------- */
+.sr-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+/* ---------- Carte produit ---------- */
+.sr-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 16px 14px;
+    border-radius: 16px;
+    background: var(--surface-glass);
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    border: 1px solid var(--border-soft);
+    border-left-width: 4px;
+    box-shadow: var(--shadow-card);
+    min-width: 0;
+}
+
+.sr-card-critique { border-left-color: var(--red); }
+.sr-card-eleve { border-left-color: var(--orange); }
+.sr-card-surveiller { border-left-color: var(--amber, #ffc93c); }
+.sr-card-normal { border-left-color: var(--green); }
+
+.sr-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.sr-card-nom {
+    flex: 1;
+    min-width: 0;
+}
+
+.sr-card-nom strong {
+    display: block;
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--text);
+    overflow-wrap: break-word;
+    word-break: break-word;
+    line-height: 1.35;
+}
+
+.sr-card-nom span {
+    display: block;
+    font-size: 0.76rem;
+    color: var(--text-3);
+    margin-top: 2px;
+}
+
+/* Badge de niveau de risque (couleur = niveau réel, calculé) */
+.risk-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 4px 11px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.risk-badge .badge-dot {
+    font-size: 0.45rem;
+    line-height: 1;
+}
+
+.risk-badge-critique {
+    background: rgba(255, 84, 112, 0.18);
+    color: #ff8ea0;
+    border: 1px solid rgba(255, 84, 112, 0.35);
+}
+
+.risk-badge-eleve {
+    background: rgba(255, 171, 61, 0.18);
+    color: #ffc87a;
+    border: 1px solid rgba(255, 171, 61, 0.35);
+}
+
+.risk-badge-surveiller {
+    background: rgba(255, 201, 60, 0.2);
+    color: #f2c14e;
+    border: 1px solid rgba(255, 201, 60, 0.35);
+}
+
+.risk-badge-normal {
+    background: rgba(47, 208, 139, 0.16);
+    color: #6ee7b5;
+    border: 1px solid rgba(47, 208, 139, 0.35);
+}
+
+/* Métadonnées : stock / demande / jours restants */
+.sr-card-meta {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.sr-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    min-width: 0;
+}
+
+.sr-meta-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--text-3);
+}
+
+.sr-meta-value {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--text);
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+
+/* Note de rupture (texte fourni par le backend) */
+.sr-card-note {
+    margin: 0;
+    padding: 8px 11px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--text-2);
+    line-height: 1.45;
+}
+
+.list-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--text-3);
+    font-size: 0.88rem;
+    padding: 22px 10px;
+    grid-column: 1 / -1;
+}
+
+.list-empty i {
+    font-size: 1.2rem;
+    color: var(--green);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1199px) {
+    .sr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 767px) {
+    .sr-grid { grid-template-columns: 1fr; }
+    .sr-card-meta { grid-template-columns: 1fr; }
+    .page-heading h1 { font-size: 1.3rem; }
+    .sr-head { flex-wrap: wrap; }
+    .sr-range { margin-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .predictions-spinner { animation-duration: 2.4s; }
+    .retry-btn, .back-link { transition: none; }
+}

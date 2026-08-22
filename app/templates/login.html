@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark light">
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>Connexion — IA Assistant Pharmacie</title>
+
+    <!-- Police moderne -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- Thème centralisé (sombre / clair), cohérent avec l'application -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}">
+
+    <!-- Page de connexion -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}">
+
+    <!-- Theme Manager (chargé dans le <head> : restauration sans flash) -->
+    <script src="{{ url_for('static', filename='theme.js') }}?v=3"></script>
+</head>
+
+<body class="login-body">
+
+    <!-- ============================ ARRIÈRE-PLAN ============================ -->
+
+    <!-- Grille subtile (effet "espace de travail data") -->
+    <div class="bg-grid" aria-hidden="true"></div>
+
+    <!-- ============================ CARTE DE CONNEXION ============================ -->
+
+    <main class="login-shell">
+
+        <section class="login-card" id="login-card" aria-label="Connexion à l'application">
+
+            <!-- Logo -->
+            <div class="login-logo">
+                <div class="login-logo-icon">
+                    <i class="bi bi-capsule-pill"></i>
+                </div>
+            </div>
+
+            <!-- Marque -->
+            <h1 class="login-brand">IA Pharmacie</h1>
+            <p class="login-tagline">
+                Gestion intelligente de votre pharmacie — tableaux de bord,
+                assistant IA et prévisions en temps réel.
+            </p>
+
+            <!-- Formulaire -->
+            <form class="login-form" id="login-form" novalidate autocomplete="on">
+
+                <!-- Email -->
+                <div class="field-group" id="field-email">
+                    <label class="field-label" for="login-email">Adresse email</label>
+                    <div class="field-wrap">
+                        <i class="bi bi-envelope field-icon" aria-hidden="true"></i>
+                        <input class="field-input" type="email" id="login-email" name="email"
+                               placeholder="pharmacien@pharmacie.ma"
+                               autocomplete="email" inputmode="email" required>
+                    </div>
+                </div>
+
+                <!-- Mot de passe -->
+                <div class="field-group" id="field-password">
+                    <div class="field-label-row">
+                        <label class="field-label" for="login-password">Mot de passe</label>
+                    </div>
+                    <div class="field-wrap">
+                        <i class="bi bi-shield-lock field-icon" aria-hidden="true"></i>
+                        <input class="field-input" type="password" id="login-password" name="mot_de_passe"
+                               placeholder="••••••••••••"
+                               autocomplete="current-password" required>
+                        <button type="button" class="field-eye" id="toggle-password"
+                                aria-label="Afficher le mot de passe" tabindex="-1">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Erreur (sous le mot de passe, aucun espace réservé) -->
+                <div class="login-error" id="login-error" role="alert" hidden>
+                    <i class="bi bi-exclamation-circle-fill login-error-icon" aria-hidden="true"></i>
+                    <span id="login-error-msg"></span>
+                </div>
+
+                <!-- Bouton -->
+                <button type="submit" class="login-submit" id="login-submit">
+                    <span class="submit-label">Se connecter</span>
+                    <span class="submit-spinner" aria-hidden="true"></span>
+                    <i class="bi bi-arrow-right-circle submit-arrow" aria-hidden="true"></i>
+                </button>
+
+                <!-- Sécurité -->
+                <p class="login-security">
+                    <i class="bi bi-lock-fill"></i>
+                    Connexion sécurisée — vos identifiants sont vérifiés localement.
+                </p>
+
+
+            </form>
+
+        </section>
+
+        <!-- Pied de page discret -->
+        <footer class="login-footer">
+            <span>IA Assistant Pharmacie</span>
+            <span class="login-footer-sep">•</span>
+            <span>Tableau de bord intelligent</span>
+        </footer>
+
+    </main>
+
+    <!-- JavaScript de la page de connexion -->
+    <script src="{{ url_for('static', filename='login.js') }}"></script>
+
+</body>
+
+</html>

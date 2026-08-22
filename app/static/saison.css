@@ -1,0 +1,223 @@
+/* =====================================================================
+   Demande selon la saison — Assistant IA Pharmacie
+   Page détaillée (route /predictions/saison). Le layout (sidebar,
+   topbar, panneaux, variables) provient de dashboard.css et theme.css.
+   ===================================================================== */
+
+/* ---------- En-tête de page ---------- */
+.page-heading {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+}
+
+.page-heading h1 {
+    font-size: 1.55rem;
+    font-weight: 800;
+    margin: 10px 0 6px;
+    letter-spacing: -0.4px;
+}
+
+.page-subtitle {
+    color: var(--text-2);
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+/* Bouton « Retour aux prévisions » */
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--blue);
+    text-decoration: none;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border-soft);
+    background: var(--surface-strong);
+    transition: all 0.2s ease;
+    width: fit-content;
+}
+
+.back-link:hover {
+    background: var(--surface);
+    border-color: var(--blue);
+    transform: translateY(-1px);
+    color: var(--blue);
+}
+
+/* ---------- États de l'interface (mêmes styles que Prédictions) ---------- */
+.predictions-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 48px 24px;
+    text-align: center;
+    color: var(--text-2);
+    font-size: 0.95rem;
+}
+
+.predictions-state[hidden] {
+    display: none;
+}
+
+.predictions-spinner {
+    width: 34px;
+    height: 34px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent, #4c8dff);
+    border-radius: 50%;
+    animation: predictions-spin 0.8s linear infinite;
+}
+
+@keyframes predictions-spin {
+    to { transform: rotate(360deg); }
+}
+
+.state-icon {
+    font-size: 1.6rem;
+    color: var(--text-3);
+}
+
+.retry-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-strong);
+    color: var(--text);
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 8px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.retry-btn:hover {
+    background: var(--surface);
+    transform: translateY(-1px);
+}
+
+/* ---------- Panneaux ---------- */
+.saison-panel {
+    margin-bottom: 22px;
+}
+
+.saison-panel:last-child {
+    margin-bottom: 0;
+}
+
+/* ---------- Liste classée ---------- */
+.saison-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    counter-reset: none;
+}
+
+.saison-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    min-width: 0;
+}
+
+.saison-rank {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--surface-strong);
+    border: 1px solid var(--border);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--blue);
+}
+
+.saison-row-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.saison-row-main strong {
+    display: block;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--text);
+    overflow-wrap: break-word;
+    word-break: break-word;
+    line-height: 1.35;
+}
+
+.saison-row-sub {
+    display: block;
+    font-size: 0.76rem;
+    color: var(--text-3);
+    margin-top: 2px;
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+
+/* Niveau de demande : libellé coloré (aucun pourcentage affiché) */
+.saison-level {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-2);
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+
+.saison-level.down { color: var(--red); }
+.saison-level.flat { color: var(--text-3); }
+.saison-level.up { color: var(--green); }
+.saison-level.high { color: var(--blue); }
+.saison-level.very-high { color: var(--violet); }
+
+/* ---------- Note d'explication ---------- */
+.saison-info {
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: rgba(76, 141, 255, 0.1);
+    border: 1px solid rgba(76, 141, 255, 0.28);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-2);
+    line-height: 1.5;
+}
+
+.list-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--text-3);
+    font-size: 0.88rem;
+    padding: 22px 10px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 575px) {
+    .page-heading h1 { font-size: 1.3rem; }
+    .saison-row { flex-wrap: wrap; gap: 8px 12px; }
+    .saison-row-sub { white-space: normal; }
+}

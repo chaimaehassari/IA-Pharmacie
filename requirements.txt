@@ -1,0 +1,7 @@
+flask
+groq
+psycopg2-binary
+python-dotenv
+fpdf2
+bcrypt
+prophet

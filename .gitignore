@@ -1,0 +1,20 @@
+# Secrets / configuration locale (mots de passe BDD, clés API)
+.env
+
+# Environnement virtuel Python
+venv/
+
+# Bytecode Python
+__pycache__/
+*.py[cod]
+
+# Artefacts générés (modèles Prophet, prévisions JSON, sorties de test)
+data/models/
+*.pkl
+app/test_out.pdf
+
+# Graphiques générés à la racine
+/*.png
+
+# Caches d'outils
+.pytest_cache/
